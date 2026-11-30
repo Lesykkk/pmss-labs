@@ -18,7 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.drivingstyleanalyzer.R
-import com.example.drivingstyleanalyzer.integrations.actuators.ActuatorResult
+import com.example.drivingstyleanalyzer.models.ActuatorResult
 import com.example.drivingstyleanalyzer.services.actuators.ActuatorState
 import com.example.drivingstyleanalyzer.services.actuators.ControlStatus
 import com.example.drivingstyleanalyzer.services.actuators.DrivingAlert

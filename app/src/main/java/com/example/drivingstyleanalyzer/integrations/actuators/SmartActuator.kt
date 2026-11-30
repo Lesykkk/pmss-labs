@@ -8,8 +8,7 @@ import android.hardware.camera2.CameraManager
 import android.os.VibrationEffect
 import android.os.VibratorManager
 import android.util.Log
-
-enum class ActuatorResult { APPLIED, SIMULATED, FAILED }
+import com.example.drivingstyleanalyzer.models.ActuatorResult
 
 class SmartActuator(context: Context) {
     private val cameraManager = context.getSystemService(CameraManager::class.java)

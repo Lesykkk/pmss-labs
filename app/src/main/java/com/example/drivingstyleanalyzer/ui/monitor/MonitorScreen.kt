@@ -6,10 +6,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,7 +27,7 @@ import com.example.drivingstyleanalyzer.ui.monitor.components.SensorReadingsCard
 import com.example.drivingstyleanalyzer.ui.theme.DrivingStyleAnalyzerTheme
 
 @Composable
-fun MonitorScreen(vm: MonitorViewModel) {
+fun MonitorScreen(vm: MonitorViewModel, modifier: Modifier = Modifier) {
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val countersResetMessage = stringResource(R.string.counters_reset)
@@ -49,29 +45,24 @@ fun MonitorScreen(vm: MonitorViewModel) {
         }
     }
 
-    MonitorContent(state = state, onAction = vm::onAction)
+    MonitorContent(state = state, onAction = vm::onAction, modifier = modifier)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MonitorContent(state: MonitorState, onAction: (MonitorAction) -> Unit) {
-    Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item { DrivingStatusCard(state.statusKind, state.isWarning) }
-            item { ManualControlCard(state.actuators, onAction) }
-            item { CloudSyncCard(state.sync) }
-            item { SensorReadingsCard(state.acceleration) }
-            item { AccelerationIndicator(state.acceleration) }
-            item { EventCountersCard(state.analysis, onReset = { onAction(MonitorAction.ResetClick) }) }
-            item { BleControlCard(state.ble, onAction) }
-            item { BleLogCard(state.ble.log) }
-        }
+fun MonitorContent(state: MonitorState, onAction: (MonitorAction) -> Unit, modifier: Modifier = Modifier) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        item { DrivingStatusCard(state.statusKind, state.isWarning) }
+        item { ManualControlCard(state.actuators, onAction) }
+        item { CloudSyncCard(state.sync) }
+        item { SensorReadingsCard(state.acceleration) }
+        item { AccelerationIndicator(state.acceleration) }
+        item { EventCountersCard(state.analysis, onReset = { onAction(MonitorAction.ResetClick) }) }
+        item { BleControlCard(state.ble, onAction) }
+        item { BleLogCard(state.ble.log) }
     }
 }
 

@@ -60,4 +60,21 @@
     <string name="actuator_manual_vibration">Ручна вібрація — %1$s</string>
     <string name="actuator_auto_vibration">Автоматична вібрація — %1$s</string>
     <string name="actuator_alerts">Автоматичні попередження: %1$d · %2$s</string>
+    <string name="tab_monitor">Моніторинг</string>
+    <string name="tab_analytics">Аналітика</string>
+    <string name="history_acceleration">Прискорення, м/с²</string>
+    <string name="history_axis">Вісь %1$s</string>
+    <string name="history_chart_description">Графік прискорення за часом по осі %1$s</string>
+    <string name="history_latest_value">Останній вимір: %1$.2f м/с²</string>
+    <string name="history_no_samples">Збережених вимірів поки немає.</string>
+    <string name="history_waiting_for_samples">Для графіка потрібно щонайменше два виміри.</string>
+    <string name="history_events">Історія спрацювань</string>
+    <string name="history_no_events">Спрацювань поки немає.</string>
+    <string name="history_event_details">%1$s · %2$s</string>
+    <string name="history_source_driving">Автоматичне попередження</string>
+    <string name="history_flashlight_on">Команда ввімкнути ліхтарик</string>
+    <string name="history_flashlight_off">Команда вимкнути ліхтарик</string>
+    <string name="history_read_error">Не вдалося прочитати локальну історію.</string>
+    <string name="history_write_error">Останній запис до локальної історії не збережено.</string>
+    <string name="history_retry">Спробувати ще раз</string>
 </resources>

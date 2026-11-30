@@ -1,10 +1,14 @@
 package com.example.drivingstyleanalyzer.services.actuators
 
 import android.util.Log
-import com.example.drivingstyleanalyzer.integrations.actuators.ActuatorResult
 import com.example.drivingstyleanalyzer.integrations.actuators.SmartActuator
+import com.example.drivingstyleanalyzer.models.ActuatorAction
+import com.example.drivingstyleanalyzer.models.ActuatorEvent
+import com.example.drivingstyleanalyzer.models.ActuatorEventSource
+import com.example.drivingstyleanalyzer.models.ActuatorResult
 import com.example.drivingstyleanalyzer.repositories.control.ControlRepository
 import com.example.drivingstyleanalyzer.repositories.control.FlashlightCommand
+import com.example.drivingstyleanalyzer.repositories.history.HistoryRepository
 import com.example.drivingstyleanalyzer.services.monitoring.DrivingAnalysis
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -31,6 +35,7 @@ data class ActuatorState(
 class ActuatorService(
     private val actuator: SmartActuator,
     private val repository: ControlRepository,
+    private val history: HistoryRepository,
     private val scope: CoroutineScope
 ) {
     private val decisionEngine = DecisionEngine()
@@ -76,12 +81,16 @@ class ActuatorService(
     fun setManualFlashlight(enabled: Boolean) = setFlashlight(enabled, FlashlightSource.MANUAL)
 
     fun testVibration() {
+        val timestamp = System.currentTimeMillis()
         val result = actuator.triggerAlarm()
+        history.recordActuatorEvent(
+            ActuatorEvent(timestamp, ActuatorAction.TEST_VIBRATION, ActuatorEventSource.MANUAL, result)
+        )
         _state.update { it.copy(vibrationResult = result, manualVibration = true) }
     }
 
-    fun onAnalysis(previous: DrivingAnalysis, current: DrivingAnalysis) {
-        val alert = decisionEngine.evaluate(previous, current) ?: return
+    fun onAnalysis(previous: DrivingAnalysis, current: DrivingAnalysis, timestampMs: Long): ActuatorEvent? {
+        val alert = decisionEngine.evaluate(previous, current) ?: return null
         val result = actuator.triggerAlarm()
         _state.update {
             it.copy(
@@ -91,10 +100,23 @@ class ActuatorService(
                 manualVibration = false
             )
         }
+        val action = when (alert) {
+            DrivingAlert.BRAKING -> ActuatorAction.BRAKING_ALERT
+            DrivingAlert.TURN -> ActuatorAction.TURN_ALERT
+            DrivingAlert.BOTH -> ActuatorAction.COMBINED_ALERT
+        }
+        return ActuatorEvent(timestampMs, action, ActuatorEventSource.DRIVING, result)
     }
 
     private fun setFlashlight(enabled: Boolean, source: FlashlightSource) {
+        val timestamp = System.currentTimeMillis()
         val result = actuator.toggleFlashlight(enabled)
+        val action = if (enabled) ActuatorAction.FLASHLIGHT_ON else ActuatorAction.FLASHLIGHT_OFF
+        val eventSource = when (source) {
+            FlashlightSource.MANUAL -> ActuatorEventSource.MANUAL
+            FlashlightSource.FIREBASE -> ActuatorEventSource.FIREBASE
+        }
+        history.recordActuatorEvent(ActuatorEvent(timestamp, action, eventSource, result))
         _state.update {
             it.copy(
                 flashlightOn = if (result == ActuatorResult.FAILED) it.flashlightOn else enabled,

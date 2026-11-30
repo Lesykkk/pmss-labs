@@ -24,7 +24,12 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     private val drivingApp = app as DrivingApp
     private val actuators = drivingApp.actuatorService(viewModelScope)
     private val monitoring = MonitoringService(
-        AccelerometerReader(app), drivingApp.telemetry, ble, actuators, viewModelScope
+        accelerometer = AccelerometerReader(app),
+        telemetry = drivingApp.telemetry,
+        ble = ble,
+        actuators = actuators,
+        history = drivingApp.history,
+        scope = viewModelScope
     )
 
     private val _state = MutableStateFlow(MonitorState(sensorStatus = monitoring.state.value.sensorStatus))
