@@ -3,6 +3,7 @@ package com.example.drivingstyleanalyzer.ui.monitor
 import com.example.drivingstyleanalyzer.integrations.ble.BleDevice
 import com.example.drivingstyleanalyzer.models.Acceleration
 import com.example.drivingstyleanalyzer.repositories.telemetry.TelemetrySync
+import com.example.drivingstyleanalyzer.services.actuators.ActuatorState
 import com.example.drivingstyleanalyzer.services.ble.BleState
 import com.example.drivingstyleanalyzer.services.monitoring.DrivingAnalysis
 import com.example.drivingstyleanalyzer.services.monitoring.SensorStatus
@@ -14,7 +15,8 @@ data class MonitorState(
     val analysis: DrivingAnalysis = DrivingAnalysis(),
     val sensorStatus: SensorStatus = SensorStatus.WAITING,
     val ble: BleState = BleState(),
-    val sync: TelemetrySync = TelemetrySync()
+    val sync: TelemetrySync = TelemetrySync(),
+    val actuators: ActuatorState = ActuatorState()
 ) {
     val statusKind: StatusKind
         get() = when (sensorStatus) {
@@ -44,6 +46,8 @@ sealed interface MonitorAction {
     data object ScanClick : MonitorAction
     data class ConnectClick(val device: BleDevice) : MonitorAction
     data object DisconnectClick : MonitorAction
+    data class SetFlashlight(val enabled: Boolean) : MonitorAction
+    data object TestVibration : MonitorAction
 }
 
 sealed interface MonitorEvent {

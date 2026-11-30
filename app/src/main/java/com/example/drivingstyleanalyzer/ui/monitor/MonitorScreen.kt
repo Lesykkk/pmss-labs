@@ -26,6 +26,7 @@ import com.example.drivingstyleanalyzer.ui.monitor.components.BleLogCard
 import com.example.drivingstyleanalyzer.ui.monitor.components.CloudSyncCard
 import com.example.drivingstyleanalyzer.ui.monitor.components.DrivingStatusCard
 import com.example.drivingstyleanalyzer.ui.monitor.components.EventCountersCard
+import com.example.drivingstyleanalyzer.ui.monitor.components.ManualControlCard
 import com.example.drivingstyleanalyzer.ui.monitor.components.SensorReadingsCard
 import com.example.drivingstyleanalyzer.ui.theme.DrivingStyleAnalyzerTheme
 
@@ -63,6 +64,7 @@ fun MonitorContent(state: MonitorState, onAction: (MonitorAction) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item { DrivingStatusCard(state.statusKind, state.isWarning) }
+            item { ManualControlCard(state.actuators, onAction) }
             item { CloudSyncCard(state.sync) }
             item { SensorReadingsCard(state.acceleration) }
             item { AccelerationIndicator(state.acceleration) }

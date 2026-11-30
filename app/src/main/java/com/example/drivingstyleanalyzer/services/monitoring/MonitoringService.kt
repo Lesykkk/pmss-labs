@@ -6,6 +6,7 @@ import com.example.drivingstyleanalyzer.models.Acceleration
 import com.example.drivingstyleanalyzer.models.TelemetryRecord
 import com.example.drivingstyleanalyzer.models.TelemetryType
 import com.example.drivingstyleanalyzer.repositories.telemetry.TelemetryRepository
+import com.example.drivingstyleanalyzer.services.actuators.ActuatorService
 import com.example.drivingstyleanalyzer.services.ble.BleService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -27,6 +28,7 @@ class MonitoringService(
     private val accelerometer: AccelerometerReader,
     private val telemetry: TelemetryRepository,
     private val ble: BleService,
+    private val actuators: ActuatorService,
     private val scope: CoroutineScope
 ) {
     private val analyzer = DrivingAnalyzer()
@@ -72,6 +74,8 @@ class MonitoringService(
         val previous = _state.value.analysis
         val analysis = analyzer.analyze(acceleration, sample.timestampNs)
         _state.value = MonitoringState(acceleration, analysis, SensorStatus.ACTIVE)
+
+        actuators.onAnalysis(previous, analysis)
 
         val record = TelemetryRecord(TelemetryType.ACCELERATION, acceleration, System.currentTimeMillis())
         telemetry.save(record, sample.timestampNs)

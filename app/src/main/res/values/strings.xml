@@ -40,4 +40,24 @@
     <string name="cloud_failed">Помилка хмарного запису</string>
     <string name="cloud_confirmed">Підтверджено записів: %1$d</string>
     <string name="cloud_offline_message">Немає з’єднання з Firebase. Записи очікують відправки.</string>
+    <string name="actuator_title">Ручне керування</string>
+    <string name="actuator_flashlight">Ліхтарик</string>
+    <string name="actuator_on">Ліхтарик увімкнено</string>
+    <string name="actuator_off">Ліхтарик вимкнено</string>
+    <string name="actuator_virtual">Віртуальна лампа</string>
+    <string name="actuator_torch_error">Не вдалося перемкнути ліхтарик</string>
+    <string name="actuator_manual">Команда з екрана</string>
+    <string name="actuator_firebase">Команда з Firebase</string>
+    <string name="actuator_cloud_listening">Очікування команди Firebase</string>
+    <string name="actuator_cloud_missing">У Firebase ще немає команди</string>
+    <string name="actuator_cloud_ready">Команду Firebase отримано</string>
+    <string name="actuator_cloud_invalid">Очікується команда true, false, on або off</string>
+    <string name="actuator_cloud_error">Помилка читання команд Firebase</string>
+    <string name="actuator_test_vibration">Перевірити вібрацію</string>
+    <string name="actuator_vibration_sent">команду надіслано</string>
+    <string name="actuator_vibration_simulated">імітація</string>
+    <string name="actuator_vibration_failed">помилка</string>
+    <string name="actuator_manual_vibration">Ручна вібрація — %1$s</string>
+    <string name="actuator_auto_vibration">Автоматична вібрація — %1$s</string>
+    <string name="actuator_alerts">Автоматичні попередження: %1$d · %2$s</string>
 </resources>

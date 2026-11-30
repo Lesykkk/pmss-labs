@@ -21,7 +21,11 @@ import kotlinx.coroutines.launch
 
 class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     private val ble = BleService(viewModelScope)
-    private val monitoring = MonitoringService(AccelerometerReader(app), (app as DrivingApp).telemetry, ble, viewModelScope)
+    private val drivingApp = app as DrivingApp
+    private val actuators = drivingApp.actuatorService(viewModelScope)
+    private val monitoring = MonitoringService(
+        AccelerometerReader(app), drivingApp.telemetry, ble, actuators, viewModelScope
+    )
 
     private val _state = MutableStateFlow(MonitorState(sensorStatus = monitoring.state.value.sensorStatus))
     val state = _state.asStateFlow()
@@ -29,6 +33,7 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     val events = _events.receiveAsFlow()
 
     init {
+        viewModelScope.launch { actuators.state.collect { state -> _state.update { it.copy(actuators = state) } } }
         viewModelScope.launch {
             monitoring.state.collect { sample ->
                 _state.update {
@@ -50,8 +55,14 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun onAction(action: MonitorAction) {
         when (action) {
-            MonitorAction.Start -> monitoring.start()
-            MonitorAction.Stop -> monitoring.stop()
+            MonitorAction.Start -> {
+                actuators.start()
+                monitoring.start()
+            }
+            MonitorAction.Stop -> {
+                monitoring.stop()
+                actuators.stop()
+            }
             MonitorAction.ResetClick -> {
                 monitoring.resetCounts()
                 _events.trySend(MonitorEvent.CountersReset)
@@ -59,6 +70,8 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
             MonitorAction.ScanClick -> ble.scan()
             is MonitorAction.ConnectClick -> ble.connect(action.device)
             MonitorAction.DisconnectClick -> ble.disconnect()
+            is MonitorAction.SetFlashlight -> actuators.setManualFlashlight(action.enabled)
+            MonitorAction.TestVibration -> actuators.testVibration()
         }
     }
 }
