@@ -104,8 +104,25 @@ class ActuatorService(
             DrivingAlert.BRAKING -> ActuatorAction.BRAKING_ALERT
             DrivingAlert.TURN -> ActuatorAction.TURN_ALERT
             DrivingAlert.BOTH -> ActuatorAction.COMBINED_ALERT
+            DrivingAlert.ANOMALY -> ActuatorAction.ANOMALY_ALERT
         }
         return ActuatorEvent(timestampMs, action, ActuatorEventSource.DRIVING, result)
+    }
+
+    /** The on-device model detected an anomaly (lab 6): warn the driver and log it. */
+    fun onAnomaly(timestampMs: Long) {
+        val result = actuator.triggerAlarm()
+        history.recordActuatorEvent(
+            ActuatorEvent(timestampMs, ActuatorAction.ANOMALY_ALERT, ActuatorEventSource.DRIVING, result)
+        )
+        _state.update {
+            it.copy(
+                lastAlert = DrivingAlert.ANOMALY,
+                alertCount = it.alertCount + 1,
+                vibrationResult = result,
+                manualVibration = false
+            )
+        }
     }
 
     private fun setFlashlight(enabled: Boolean, source: FlashlightSource) {

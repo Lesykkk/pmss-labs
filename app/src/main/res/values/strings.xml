@@ -77,4 +77,17 @@
     <string name="history_read_error">Не вдалося прочитати локальну історію.</string>
     <string name="history_write_error">Останній запис до локальної історії не збережено.</string>
     <string name="history_retry">Спробувати ще раз</string>
+    <string name="ai_title">AI Insights · модель на пристрої (TFLite)</string>
+    <string name="ai_idle">Модель очікує даних сенсора</string>
+    <string name="ai_collecting">Накопичення вікна: %1$d / %2$d вимірів</string>
+    <string name="ai_current">Прогноз: %1$s (%2$.0f%%)</string>
+    <string name="ai_style_calm">Спокійне</string>
+    <string name="ai_style_aggressive">Агресивне</string>
+    <string name="ai_style_anomaly">Аномалія</string>
+    <string name="ai_paused">Аналіз призупинено, показано останній прогноз</string>
+    <string name="ai_recording_normal">Запис історії: 1 раз на секунду</string>
+    <string name="ai_recording_fast">Запис історії прискорено: 5 разів на секунду</string>
+    <string name="ai_stats">Прогнозів: %1$d · inference %2$.2f мс · аномалій: %3$d</string>
+    <string name="ai_error">Не вдалося завантажити або виконати модель</string>
+    <string name="ai_anomaly_alert">Аномалія (AI)</string>
 </resources>

@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.drivingstyleanalyzer.R
 import com.example.drivingstyleanalyzer.ui.monitor.components.AccelerationIndicator
+import com.example.drivingstyleanalyzer.ui.monitor.components.AiInsightsCard
 import com.example.drivingstyleanalyzer.ui.monitor.components.BleControlCard
 import com.example.drivingstyleanalyzer.ui.monitor.components.BleLogCard
 import com.example.drivingstyleanalyzer.ui.monitor.components.CloudSyncCard
@@ -56,6 +57,7 @@ fun MonitorContent(state: MonitorState, onAction: (MonitorAction) -> Unit, modif
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item { DrivingStatusCard(state.statusKind, state.isWarning) }
+        item { AiInsightsCard(state.ai) }
         item { ManualControlCard(state.actuators, onAction) }
         item { CloudSyncCard(state.sync) }
         item { SensorReadingsCard(state.acceleration) }

@@ -116,6 +116,7 @@ private fun EventCard(event: ActuatorEvent) {
         ActuatorAction.BRAKING_ALERT -> R.string.status_braking
         ActuatorAction.TURN_ALERT -> R.string.status_turn
         ActuatorAction.COMBINED_ALERT -> R.string.status_both
+        ActuatorAction.ANOMALY_ALERT -> R.string.ai_anomaly_alert
         ActuatorAction.TEST_VIBRATION -> R.string.actuator_test_vibration
         ActuatorAction.FLASHLIGHT_ON -> R.string.history_flashlight_on
         ActuatorAction.FLASHLIGHT_OFF -> R.string.history_flashlight_off

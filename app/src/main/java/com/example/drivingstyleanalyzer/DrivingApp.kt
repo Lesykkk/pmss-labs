@@ -6,6 +6,7 @@ import com.example.drivingstyleanalyzer.integrations.actuators.SmartActuator
 import com.example.drivingstyleanalyzer.integrations.database.DrivingDatabase
 import com.example.drivingstyleanalyzer.integrations.firebase.FirebaseControlClient
 import com.example.drivingstyleanalyzer.integrations.firebase.FirebaseTelemetryClient
+import com.example.drivingstyleanalyzer.integrations.ml.DrivingStyleClassifier
 import com.example.drivingstyleanalyzer.repositories.control.ControlRepository
 import com.example.drivingstyleanalyzer.repositories.history.HistoryRepository
 import com.example.drivingstyleanalyzer.repositories.telemetry.TelemetryRepository
@@ -25,6 +26,9 @@ class DrivingApp : Application() {
     }
 
     val history by lazy { HistoryRepository(localDatabase.sensorDao(), appScope) }
+
+    /** One TFLite interpreter for the whole app; created lazily on the first inference (off the main thread). */
+    val styleClassifier by lazy { DrivingStyleClassifier(this) }
 
     fun actuatorService(scope: CoroutineScope) = ActuatorService(SmartActuator(this), control, history, scope)
 

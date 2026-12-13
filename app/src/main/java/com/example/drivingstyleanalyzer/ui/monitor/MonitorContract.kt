@@ -4,6 +4,7 @@ import com.example.drivingstyleanalyzer.integrations.ble.BleDevice
 import com.example.drivingstyleanalyzer.models.Acceleration
 import com.example.drivingstyleanalyzer.repositories.telemetry.TelemetrySync
 import com.example.drivingstyleanalyzer.services.actuators.ActuatorState
+import com.example.drivingstyleanalyzer.services.ai.AiState
 import com.example.drivingstyleanalyzer.services.ble.BleState
 import com.example.drivingstyleanalyzer.services.monitoring.DrivingAnalysis
 import com.example.drivingstyleanalyzer.services.monitoring.SensorStatus
@@ -16,7 +17,8 @@ data class MonitorState(
     val sensorStatus: SensorStatus = SensorStatus.WAITING,
     val ble: BleState = BleState(),
     val sync: TelemetrySync = TelemetrySync(),
-    val actuators: ActuatorState = ActuatorState()
+    val actuators: ActuatorState = ActuatorState(),
+    val ai: AiState = AiState()
 ) {
     val statusKind: StatusKind
         get() = when (sensorStatus) {

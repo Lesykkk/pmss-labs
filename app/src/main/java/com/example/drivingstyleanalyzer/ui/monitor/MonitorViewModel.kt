@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.drivingstyleanalyzer.DrivingApp
 import com.example.drivingstyleanalyzer.integrations.sensors.AccelerometerReader
 import com.example.drivingstyleanalyzer.repositories.telemetry.SyncStatus
+import com.example.drivingstyleanalyzer.services.ai.AiService
 import com.example.drivingstyleanalyzer.services.ble.BleService
 import com.example.drivingstyleanalyzer.services.monitoring.MonitoringService
 import kotlinx.coroutines.channels.Channel
@@ -23,12 +24,14 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     private val ble = BleService(viewModelScope)
     private val drivingApp = app as DrivingApp
     private val actuators = drivingApp.actuatorService(viewModelScope)
+    private val ai = AiService(classifierProvider = { drivingApp.styleClassifier }, scope = viewModelScope)
     private val monitoring = MonitoringService(
         accelerometer = AccelerometerReader(app),
         telemetry = drivingApp.telemetry,
         ble = ble,
         actuators = actuators,
         history = drivingApp.history,
+        ai = ai,
         scope = viewModelScope
     )
 
@@ -46,6 +49,7 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+        viewModelScope.launch { ai.state.collect { state -> _state.update { it.copy(ai = state) } } }
         viewModelScope.launch { ble.state.collect { state -> _state.update { it.copy(ble = state) } } }
         viewModelScope.launch { monitoring.sync.collect { sync -> _state.update { it.copy(sync = sync) } } }
         viewModelScope.launch {

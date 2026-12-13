@@ -86,6 +86,7 @@ fun ManualControlCard(state: ActuatorState, onAction: (MonitorAction) -> Unit) {
                     DrivingAlert.BRAKING -> R.string.status_braking
                     DrivingAlert.TURN -> R.string.status_turn
                     DrivingAlert.BOTH -> R.string.status_both
+                    DrivingAlert.ANOMALY -> R.string.ai_anomaly_alert
                 }
                 Text(stringResource(R.string.actuator_alerts, state.alertCount, stringResource(label)))
             }

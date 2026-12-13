@@ -5,7 +5,7 @@ data class HistorySample(
     val acceleration: Acceleration
 )
 
-enum class ActuatorAction { BRAKING_ALERT, TURN_ALERT, COMBINED_ALERT, TEST_VIBRATION, FLASHLIGHT_ON, FLASHLIGHT_OFF }
+enum class ActuatorAction { BRAKING_ALERT, TURN_ALERT, COMBINED_ALERT, ANOMALY_ALERT, TEST_VIBRATION, FLASHLIGHT_ON, FLASHLIGHT_OFF }
 
 enum class ActuatorEventSource { DRIVING, MANUAL, FIREBASE }
 

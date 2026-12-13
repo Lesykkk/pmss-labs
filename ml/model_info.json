@@ -1,0 +1,58 @@
+{
+  "classes": [
+    "CALM",
+    "AGGRESSIVE",
+    "ANOMALY"
+  ],
+  "sample_rate_hz": 20,
+  "window": 20,
+  "input": {
+    "name": "serving_default_acceleration:0",
+    "shape": [
+      1,
+      20,
+      3
+    ],
+    "dtype": "float32",
+    "units": "m/s2, raw accelerometer x, y, z (with gravity)"
+  },
+  "output": {
+    "name": "StatefulPartitionedCall_1:0",
+    "shape": [
+      1,
+      3
+    ],
+    "dtype": "float32",
+    "meaning": "softmax probabilities in CLASSES order"
+  },
+  "parameters": 3955,
+  "model_bytes": 22336,
+  "train_windows": 18000,
+  "test_windows": 3600,
+  "keras_test_accuracy": 0.9975,
+  "tflite_test_accuracy": 0.9975,
+  "confusion_matrix": {
+    "rows_true_cols_predicted": [
+      "CALM",
+      "AGGRESSIVE",
+      "ANOMALY"
+    ],
+    "values": [
+      [
+        1196,
+        4,
+        0
+      ],
+      [
+        5,
+        1195,
+        0
+      ],
+      [
+        0,
+        0,
+        1200
+      ]
+    ]
+  }
+}
