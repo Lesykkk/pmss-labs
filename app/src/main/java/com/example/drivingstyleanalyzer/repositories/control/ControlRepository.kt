@@ -1,17 +1,15 @@
 package com.example.drivingstyleanalyzer.repositories.control
 
-import com.example.drivingstyleanalyzer.integrations.firebase.FirebaseControlClient
+import com.example.drivingstyleanalyzer.integrations.firebase.ControlApi
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
-sealed interface FlashlightCommand {
-    data object Missing : FlashlightCommand
-    data object Invalid : FlashlightCommand
-    data class Set(val enabled: Boolean) : FlashlightCommand
-}
-
-class ControlRepository(client: FirebaseControlClient) {
-    val commands = client.flashlightValues.map { value ->
+/** Turns raw values of `control/led_status` into commands; anything unexpected is [FlashlightCommand.Invalid]. */
+@Singleton
+class ControlRepository @Inject constructor(api: ControlApi) {
+    val commands = api.flashlightValues.map { value ->
         when (value) {
             null -> FlashlightCommand.Missing
             true, "on" -> FlashlightCommand.Set(true)

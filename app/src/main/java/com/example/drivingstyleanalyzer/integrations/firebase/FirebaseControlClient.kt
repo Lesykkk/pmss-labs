@@ -6,11 +6,12 @@ import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
+import javax.inject.Inject
 
-class FirebaseControlClient(database: FirebaseDatabase) {
+class FirebaseControlClient @Inject constructor(database: FirebaseDatabase) : ControlApi {
     private val ledStatus = database.getReference("control/led_status")
 
-    val flashlightValues = callbackFlow {
+    override val flashlightValues = callbackFlow {
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 trySend(snapshot.value)

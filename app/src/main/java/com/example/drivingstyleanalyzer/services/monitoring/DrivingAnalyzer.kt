@@ -1,30 +1,35 @@
 package com.example.drivingstyleanalyzer.services.monitoring
 
 import com.example.drivingstyleanalyzer.models.Acceleration
-
 import kotlin.math.abs
 
 object DrivingRules {
-    const val EVENT_THRESHOLD = 3f
-    const val RELEASE_THRESHOLD = 2f
+    /** An event ends when the value falls below this share of its threshold (hysteresis). */
+    const val RELEASE_RATIO = 2f / 3f
     const val COOLDOWN_NS = 1_500_000_000L
 }
 
+/** Threshold analyzer: braking when Y ≤ −threshold, turn when |X| ≥ threshold. */
 class DrivingAnalyzer {
     private var result = DrivingAnalysis()
     private var lastBrakingTime: Long? = null
     private var lastTurnTime: Long? = null
 
-    fun analyze(acceleration: Acceleration, timestampNs: Long): DrivingAnalysis {
+    fun analyze(
+        acceleration: Acceleration,
+        timestampNs: Long,
+        brakingThreshold: Float = 3f,
+        turnThreshold: Float = 3f
+    ): DrivingAnalysis {
         val braking = if (result.isBraking) {
-            acceleration.y < -DrivingRules.RELEASE_THRESHOLD
+            acceleration.y < -brakingThreshold * DrivingRules.RELEASE_RATIO
         } else {
-            acceleration.y <= -DrivingRules.EVENT_THRESHOLD
+            acceleration.y <= -brakingThreshold
         }
         val turning = if (result.isTurning) {
-            abs(acceleration.x) > DrivingRules.RELEASE_THRESHOLD
+            abs(acceleration.x) > turnThreshold * DrivingRules.RELEASE_RATIO
         } else {
-            abs(acceleration.x) >= DrivingRules.EVENT_THRESHOLD
+            abs(acceleration.x) >= turnThreshold
         }
 
         val newBraking = braking && !result.isBraking && ready(lastBrakingTime, timestampNs)
@@ -32,7 +37,7 @@ class DrivingAnalyzer {
         if (newBraking) lastBrakingTime = timestampNs
         if (newTurn) lastTurnTime = timestampNs
 
-        result = DrivingAnalysis(
+        result = result.copy(
             isBraking = braking,
             isTurning = turning,
             brakingCount = result.brakingCount + if (newBraking) 1 else 0,
@@ -41,8 +46,13 @@ class DrivingAnalyzer {
         return result
     }
 
+    fun countAnomaly(): DrivingAnalysis {
+        result = result.copy(anomalyCount = result.anomalyCount + 1)
+        return result
+    }
+
     fun resetCounts(): DrivingAnalysis {
-        result = result.copy(brakingCount = 0, turnCount = 0)
+        result = result.copy(brakingCount = 0, turnCount = 0, anomalyCount = 0)
         lastBrakingTime = null
         lastTurnTime = null
         return result

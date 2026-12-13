@@ -82,4 +82,23 @@ class DrivingAnalyzerTest {
         assertFalse(result.isBraking)
         assertFalse(result.isTurning)
     }
+
+    @Test
+    fun usesThresholdsFromSettings() {
+        val analyzer = DrivingAnalyzer()
+        assertEquals(0, analyzer.analyze(Acceleration(y = -4f), 0L, brakingThreshold = 5f).brakingCount)
+        assertEquals(1, analyzer.analyze(Acceleration(y = -5f), 20_000_000L, brakingThreshold = 5f).brakingCount)
+        // Release at 2/3 of the threshold: -3.5 is still braking for a threshold of 5.
+        assertEquals(true, analyzer.analyze(Acceleration(y = -3.5f), 40_000_000L, brakingThreshold = 5f).isBraking)
+        assertEquals(false, analyzer.analyze(Acceleration(y = -3f), 60_000_000L, brakingThreshold = 5f).isBraking)
+        assertEquals(1, analyzer.analyze(Acceleration(x = 2f), 80_000_000L, turnThreshold = 1.5f).turnCount)
+    }
+
+    @Test
+    fun anomaliesAreCountedAndReset() {
+        val analyzer = DrivingAnalyzer()
+        analyzer.countAnomaly()
+        assertEquals(2, analyzer.countAnomaly().anomalyCount)
+        assertEquals(0, analyzer.resetCounts().anomalyCount)
+    }
 }

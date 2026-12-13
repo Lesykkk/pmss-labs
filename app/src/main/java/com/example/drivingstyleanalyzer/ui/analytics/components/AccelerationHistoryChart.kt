@@ -9,10 +9,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.drivingstyleanalyzer.ui.common.PreviewSamples
+import com.example.drivingstyleanalyzer.ui.theme.DrivingStyleAnalyzerTheme
 import com.example.drivingstyleanalyzer.R
-import com.example.drivingstyleanalyzer.models.Acceleration
 import com.example.drivingstyleanalyzer.models.HistorySample
+import com.example.drivingstyleanalyzer.ui.analytics.AccelerationAxis
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.axis.rememberBottom
 import com.patrykandpatrick.vico.compose.cartesian.axis.rememberStart
@@ -33,20 +36,11 @@ import java.time.format.DateTimeFormatter
 import kotlin.math.ceil
 import kotlin.math.roundToLong
 
-enum class AccelerationAxis {
-    X, Y, Z;
-
-    fun valueOf(acceleration: Acceleration): Float = when (this) {
-        X -> acceleration.x
-        Y -> acceleration.y
-        Z -> acceleration.z
-    }
-}
-
 private val chartStartTime = ExtraStore.Key<Long>()
 
+/** Line chart of one axis over time (Vico). Needs at least two samples. */
 @Composable
-fun AccelerationHistoryChart(samples: List<HistorySample>, axis: AccelerationAxis) {
+fun AccelerationHistoryChart(samples: List<HistorySample>, axis: AccelerationAxis, modifier: Modifier = Modifier) {
     val modelProducer = remember { CartesianChartModelProducer() }
     val timeFormatter = remember {
         val formatter = DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault())
@@ -83,9 +77,15 @@ fun AccelerationHistoryChart(samples: List<HistorySample>, axis: AccelerationAxi
                 }
             ),
             modelProducer = modelProducer,
-            modifier = Modifier.fillMaxWidth().height(220.dp).semantics { contentDescription = description },
+            modifier = modifier.fillMaxWidth().height(220.dp).semantics { contentDescription = description },
             scrollState = rememberVicoScrollState(scrollEnabled = false),
             animationSpec = null
         )
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AccelerationHistoryChartPreview() {
+    DrivingStyleAnalyzerTheme { AccelerationHistoryChart(PreviewSamples.samples, AccelerationAxis.Y) }
 }

@@ -10,6 +10,7 @@ import com.example.drivingstyleanalyzer.models.ActuatorEventSource
 import com.example.drivingstyleanalyzer.models.ActuatorResult
 import com.example.drivingstyleanalyzer.models.HistorySample
 import com.example.drivingstyleanalyzer.repositories.history.HistoryRepository
+import com.example.drivingstyleanalyzer.services.common.ErrorReporter
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
@@ -31,7 +32,7 @@ class DrivingDatabaseTest {
     @Test
     fun chartFlowUpdatesAndReturnsLatestSamplesInTimeOrder() = runBlocking {
         Room.inMemoryDatabaseBuilder(context, DrivingDatabase::class.java).build().useDatabase { database ->
-            val history = HistoryRepository(database.sensorDao(), this)
+            val history = HistoryRepository(database.sensorDao(), ErrorReporter(), this)
             val samples = history.observeSamples(limit = 2)
             val initial = CompletableDeferred<List<HistorySample>>()
             val updated = async {
@@ -59,7 +60,7 @@ class DrivingDatabaseTest {
 
         try {
             Room.databaseBuilder(context, DrivingDatabase::class.java, databaseName).build().useDatabase { database ->
-                val history = HistoryRepository(database.sensorDao(), this)
+                val history = HistoryRepository(database.sensorDao(), ErrorReporter(), this)
                 history.recordSample(HistorySample(1_000, Acceleration(x = 4f)), automatic)
                 history.recordSample(HistorySample(2_000, Acceleration(y = -4f)), failed)
                 history.recordActuatorEvent(manual)

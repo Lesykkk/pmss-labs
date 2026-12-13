@@ -1,12 +1,14 @@
 package com.example.drivingstyleanalyzer.services.ble
 
+import com.example.drivingstyleanalyzer.di.ApplicationScope
+import javax.inject.Inject
+import javax.inject.Singleton
 import com.example.drivingstyleanalyzer.integrations.ble.BleDevice
 import com.example.drivingstyleanalyzer.integrations.ble.BleLogger
 import com.example.drivingstyleanalyzer.integrations.ble.BleProfile
 import com.example.drivingstyleanalyzer.integrations.ble.ConnectionState
 import com.example.drivingstyleanalyzer.integrations.ble.IBleConnector
-import com.example.drivingstyleanalyzer.integrations.ble.MockBleConnector
-import com.example.drivingstyleanalyzer.integrations.ble.MockBleScanner
+import com.example.drivingstyleanalyzer.integrations.ble.BleScanner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -16,9 +18,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class BleService(private val scope: CoroutineScope) {
-    private val scanner = MockBleScanner()
-    private val connector: IBleConnector = MockBleConnector()
+@Singleton
+class BleService @Inject constructor(
+    private val scanner: BleScanner,
+    private val connector: IBleConnector,
+    @ApplicationScope private val scope: CoroutineScope
+) {
     private val logger = BleLogger()
     private val _state = MutableStateFlow(BleState())
     val state = _state.asStateFlow()

@@ -1,10 +1,10 @@
-"""Drive the emulator accelerometer for lab 6 demos and screenshots.
+"""Drive the emulator accelerometer for lab 6/7 demos and screenshots.
 
 Sends `adb emu sensor set acceleration x:y:z` at ~20 Hz, so the on-device model
 sees calm driving, aggressive driving (slalom / hard braking) or an anomaly (pothole spike).
 
 Usage:
-    python ml/emulator_scenarios.py calm|slalom|braking|pothole [seconds] [--shot out.png]
+    python ml/emulator_scenarios.py calm|slalom|braking|pothole|jitter [seconds] [--shot out.png]
 
 The emulator must be running and the app opened on the "Моніторинг" tab.
 """
@@ -45,13 +45,18 @@ def pothole(t):
     return 0.0, 0.0, 18.0 if 1.0 <= phase < 1.1 else 0.0
 
 
+def jitter(t):
+    """Road vibration: single-sample X spikes of 4 m/s² every 0.5 s. The EMA filter must swallow them."""
+    return (4.0 if int(t * 25) % 12 == 0 else 0.0), 0.0, 0.0
+
+
 def screenshot(path):
     with open(path, "wb") as out:
         subprocess.run([ADB, "exec-out", "screencap", "-p"], stdout=out, check=True)
 
 
 def run(scenario, seconds, shot=None):
-    shape = {"calm": calm, "slalom": slalom, "braking": braking, "pothole": pothole}[scenario]
+    shape = {"calm": calm, "slalom": slalom, "braking": braking, "pothole": pothole, "jitter": jitter}[scenario]
     if shot:
         delay = seconds - 1.2 if scenario != "pothole" else 1.6
         threading.Timer(delay, screenshot, args=[shot]).start()

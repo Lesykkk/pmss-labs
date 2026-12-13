@@ -1,6 +1,12 @@
 package com.example.drivingstyleanalyzer.services.ai
 
-import android.util.Log
+import com.example.drivingstyleanalyzer.di.ApplicationScope
+import com.example.drivingstyleanalyzer.di.DefaultDispatcher
+import com.example.drivingstyleanalyzer.repositories.settings.SettingsProvider
+import com.example.drivingstyleanalyzer.services.common.ErrorReporter
+import javax.inject.Inject
+import javax.inject.Provider
+import javax.inject.Singleton
 import com.example.drivingstyleanalyzer.integrations.ml.DrivingStyleClassifier
 import com.example.drivingstyleanalyzer.integrations.ml.StyleClassifier
 import com.example.drivingstyleanalyzer.integrations.sensors.AccelerometerSample
@@ -9,7 +15,6 @@ import com.example.drivingstyleanalyzer.models.DrivingStyle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -20,28 +25,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class AiStatus { IDLE, COLLECTING, ACTIVE, PAUSED, ERROR }
-
-data class AiState(
-    val status: AiStatus = AiStatus.IDLE,
-    val insight: AiInsight? = null,
-    val windowFill: Int = 0,
-    val inferenceCount: Int = 0,
-    val anomalyCount: Int = 0
-) {
-    /** Aggressive driving or an anomaly: history is written more often (lab 5). */
-    val highRateRecording: Boolean
-        get() = status == AiStatus.ACTIVE && insight != null && insight.style != DrivingStyle.CALM
-}
-
 /**
  * Collects accelerometer samples into a 1 s window (20 Hz) and runs the TFLite model
- * on [Dispatchers.Default] every [STRIDE] new samples, so the UI thread is never blocked.
+ * on the default dispatcher every [STRIDE] new samples, so the UI thread is never blocked.
  */
-class AiService(
-    private val classifierProvider: () -> StyleClassifier,
-    private val scope: CoroutineScope,
-    private val inferenceDispatcher: CoroutineDispatcher = Dispatchers.Default
+@Singleton
+class AiService @Inject constructor(
+    private val classifierProvider: Provider<StyleClassifier>,
+    private val settings: SettingsProvider,
+    private val errors: ErrorReporter,
+    @ApplicationScope private val scope: CoroutineScope,
+    @DefaultDispatcher private val inferenceDispatcher: CoroutineDispatcher
 ) {
     private val window = SensorWindow(DrivingStyleClassifier.WINDOW_SIZE)
     private var classifier: StyleClassifier? = null
@@ -74,14 +68,14 @@ class AiService(
         inferenceJob = scope.launch {
             try {
                 val insight = withContext(inferenceDispatcher) {
-                    val model = classifier ?: classifierProvider().also { classifier = it }
+                    val model = classifier ?: classifierProvider.get().also { classifier = it }
                     model.classify(input)
                 }
                 publish(insight, windowEndNs)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                Log.e(TAG, "On-device inference failed", error)
+                errors.report(TAG, "On-device inference failed", error)
                 _state.update { it.copy(status = AiStatus.ERROR) }
             }
         }
@@ -112,9 +106,10 @@ class AiService(
 
     private fun publish(insight: AiInsight, timestampNs: Long) {
         val lastAnomaly = lastAnomalyNs
+        val config = settings.settings.value
         val newAnomaly = insight.style == DrivingStyle.ANOMALY &&
-            insight.confidence >= ANOMALY_CONFIDENCE &&
-            (lastAnomaly == null || timestampNs - lastAnomaly >= ANOMALY_COOLDOWN_NS)
+            insight.confidence * 100f >= config.anomalyConfidencePercent &&
+            (lastAnomaly == null || timestampNs - lastAnomaly >= config.alertCooldownSeconds * 1_000_000_000L)
         if (newAnomaly) lastAnomalyNs = timestampNs
 
         _state.update {
@@ -134,7 +129,5 @@ class AiService(
         const val SAMPLE_PERIOD_NS = 50_000_000L
         /** Run the model every 5 new samples (4 times per second). */
         const val STRIDE = 5
-        const val ANOMALY_CONFIDENCE = 0.6f
-        const val ANOMALY_COOLDOWN_NS = 3_000_000_000L
     }
 }

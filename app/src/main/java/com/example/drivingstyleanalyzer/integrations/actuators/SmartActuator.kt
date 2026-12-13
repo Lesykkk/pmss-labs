@@ -9,13 +9,15 @@ import android.os.VibrationEffect
 import android.os.VibratorManager
 import android.util.Log
 import com.example.drivingstyleanalyzer.models.ActuatorResult
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 
-class SmartActuator(context: Context) {
+class SmartActuator @Inject constructor(@ApplicationContext context: Context) : ActuatorDevice {
     private val cameraManager = context.getSystemService(CameraManager::class.java)
     private val vibrator = context.getSystemService(VibratorManager::class.java)?.defaultVibrator
     private val hasFlash = context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
 
-    fun toggleFlashlight(enabled: Boolean): ActuatorResult {
+    override fun toggleFlashlight(enabled: Boolean): ActuatorResult {
         val camera = cameraManager
         if (!hasFlash || camera == null) return ActuatorResult.SIMULATED
 
@@ -34,7 +36,7 @@ class SmartActuator(context: Context) {
         }
     }
 
-    fun triggerAlarm(): ActuatorResult {
+    override fun triggerAlarm(): ActuatorResult {
         val device = vibrator ?: return ActuatorResult.SIMULATED
         if (!device.hasVibrator()) return ActuatorResult.SIMULATED
         return try {

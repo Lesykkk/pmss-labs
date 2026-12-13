@@ -3,8 +3,6 @@ package com.example.drivingstyleanalyzer.services.ble
 import com.example.drivingstyleanalyzer.integrations.ble.BleDevice
 import com.example.drivingstyleanalyzer.integrations.ble.ConnectionState
 
-data class LogEntry(val timestampMs: Long, val message: String)
-
 data class BleState(
     val connection: ConnectionState = ConnectionState.DISCONNECTED,
     val devices: List<BleDevice> = emptyList(),

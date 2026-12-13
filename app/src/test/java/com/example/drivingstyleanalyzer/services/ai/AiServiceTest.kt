@@ -1,9 +1,13 @@
 package com.example.drivingstyleanalyzer.services.ai
 
-import com.example.drivingstyleanalyzer.integrations.ml.StyleClassifier
 import com.example.drivingstyleanalyzer.integrations.sensors.AccelerometerSample
 import com.example.drivingstyleanalyzer.models.AiInsight
 import com.example.drivingstyleanalyzer.models.DrivingStyle
+import com.example.drivingstyleanalyzer.models.DrivingSettings
+import com.example.drivingstyleanalyzer.services.common.ErrorReporter
+import com.example.drivingstyleanalyzer.testutil.FakeClassifier
+import com.example.drivingstyleanalyzer.testutil.FakeSettings
+import javax.inject.Provider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -16,21 +20,14 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AiServiceTest {
-    private class FakeClassifier(var style: DrivingStyle = DrivingStyle.CALM, var confidence: Float = 0.9f) :
-        StyleClassifier {
-        val windows = mutableListOf<FloatArray>()
-        override fun classify(window: FloatArray): AiInsight {
-            windows += window
-            val probabilities = DrivingStyle.entries.map { if (it == style) confidence else (1f - confidence) / 2f }
-            return AiInsight(style, confidence, probabilities)
-        }
-    }
-
     private var timeNs = 0L
+
+    private val settings = FakeSettings()
+    private val errors = ErrorReporter()
 
     private fun TestScope.service(classifier: FakeClassifier): AiService {
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
-        return AiService({ classifier }, TestScope(dispatcher), dispatcher)
+        return AiService(Provider { classifier }, settings, errors, TestScope(dispatcher), dispatcher)
     }
 
     /** Feeds samples at 50 Hz (every 20 ms), like SENSOR_DELAY_GAME. */
@@ -127,5 +124,41 @@ class AiServiceTest {
         ai.feed(30)
         assertEquals(calls, classifier.windows.size)
         assertEquals(AiStatus.COLLECTING, ai.state.value.status)
+    }
+
+    @Test
+    fun anomalyConfidenceThresholdComesFromSettings() = runTest {
+        settings.settings.value = DrivingSettings(anomalyConfidencePercent = 95)
+        val classifier = FakeClassifier(DrivingStyle.ANOMALY, confidence = 0.9f)
+        val ai = service(classifier)
+        ai.feed(100)
+        assertEquals(0, ai.state.value.anomalyCount)
+
+        settings.settings.value = DrivingSettings(anomalyConfidencePercent = 85)
+        ai.feed(15)
+        assertEquals(1, ai.state.value.anomalyCount)
+    }
+
+    @Test
+    fun cooldownComesFromSettings() = runTest {
+        settings.settings.value = DrivingSettings(alertCooldownSeconds = 1)
+        val ai = service(FakeClassifier(DrivingStyle.ANOMALY, confidence = 0.95f))
+        ai.feed(150) // 3 s of data -> one anomaly per second after the window is full
+        assertTrue(ai.state.value.anomalyCount >= 2)
+    }
+
+    @Test
+    fun inferenceFailureStopsTheModelAndIsReported() = runTest {
+        val classifier = FakeClassifier().apply { failure = IllegalStateException("model file is broken") }
+        val ai = service(classifier)
+        val messages = mutableListOf<Any>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { errors.messages.collect { messages += it } }
+        ai.feed(60)
+        assertEquals(AiStatus.ERROR, ai.state.value.status)
+        assertEquals(1, messages.size)
+
+        ai.feed(60) // no more attempts after an error
+        ai.pause()
+        assertEquals(AiStatus.ERROR, ai.state.value.status)
     }
 }

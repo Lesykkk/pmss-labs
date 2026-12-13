@@ -3,17 +3,14 @@ package com.example.drivingstyleanalyzer.integrations.ml
 import android.content.Context
 import com.example.drivingstyleanalyzer.models.AiInsight
 import com.example.drivingstyleanalyzer.models.DrivingStyle
+import dagger.hilt.android.qualifiers.ApplicationContext
 import org.tensorflow.lite.Interpreter
 import java.io.FileInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
-
-/** Anything that turns a window of accelerometer values into probabilities of [DrivingStyle]. */
-fun interface StyleClassifier {
-    fun classify(window: FloatArray): AiInsight
-}
+import javax.inject.Inject
 
 /**
  * Wrapper around the TensorFlow Lite model from assets.
@@ -21,7 +18,9 @@ fun interface StyleClassifier {
  * Input:  float32 [1, WINDOW_SIZE, AXES] — raw x, y, z in m/s², 20 Hz, oldest sample first.
  * Output: float32 [1, 3] — softmax probabilities in [DrivingStyle] order.
  */
-class DrivingStyleClassifier(context: Context) : StyleClassifier, AutoCloseable {
+class DrivingStyleClassifier @Inject constructor(
+    @ApplicationContext context: Context
+) : StyleClassifier, AutoCloseable {
     private val interpreter = Interpreter(loadModelFile(context), Interpreter.Options().setNumThreads(2))
     private val input = ByteBuffer.allocateDirect(WINDOW_SIZE * AXES * Float.SIZE_BYTES).order(ByteOrder.nativeOrder())
     private val output = Array(1) { FloatArray(DrivingStyle.entries.size) }

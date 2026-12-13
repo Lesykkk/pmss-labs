@@ -5,19 +5,19 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
-data class AccelerometerSample(val x: Float, val y: Float, val z: Float, val timestampNs: Long)
-
-class AccelerometerReader(context: Context) {
+class AccelerometerReader @Inject constructor(@ApplicationContext context: Context) : AccelerationSource {
     private val manager = context.getSystemService(SensorManager::class.java)
     private val sensor = manager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
 
-    val isAvailable: Boolean get() = sensor != null
+    override val isAvailable: Boolean get() = sensor != null
 
-    fun readings(): Flow<AccelerometerSample> = callbackFlow {
+    override fun readings(): Flow<AccelerometerSample> = callbackFlow {
         val sensorManager = manager
         val accelerometer = sensor
         if (sensorManager == null || accelerometer == null) {

@@ -2,8 +2,6 @@ package com.example.drivingstyleanalyzer.services.actuators
 
 import com.example.drivingstyleanalyzer.services.monitoring.DrivingAnalysis
 
-enum class DrivingAlert { BRAKING, TURN, BOTH, ANOMALY }
-
 class DecisionEngine {
     fun evaluate(previous: DrivingAnalysis, current: DrivingAnalysis): DrivingAlert? {
         val braking = current.brakingCount > previous.brakingCount
