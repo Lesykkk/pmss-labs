@@ -1,14 +1,3 @@
-"""Drive the emulator accelerometer for lab 6 demos and screenshots.
-
-Sends `adb emu sensor set acceleration x:y:z` at ~20 Hz, so the on-device model
-sees calm driving, aggressive driving (slalom / hard braking) or an anomaly (pothole spike).
-
-Usage:
-    python ml/emulator_scenarios.py calm|slalom|braking|pothole [seconds] [--shot out.png]
-
-The emulator must be running and the app opened on the "Моніторинг" tab.
-"""
-
 import math
 import os
 import subprocess
@@ -19,7 +8,7 @@ from pathlib import Path
 
 SDK = Path(os.environ.get("ANDROID_HOME", Path.home() / "AppData/Local/Android/Sdk"))
 ADB = str(SDK / "platform-tools" / ("adb.exe" if os.name == "nt" else "adb"))
-GRAVITY = (0.0, 9.77, 0.81)  # portrait, upright: emulator default
+GRAVITY = (0.0, 9.77, 0.81)
 
 
 def set_acceleration(x, y, z):

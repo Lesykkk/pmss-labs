@@ -29,15 +29,10 @@ data class AiState(
     val inferenceCount: Int = 0,
     val anomalyCount: Int = 0
 ) {
-    /** Aggressive driving or an anomaly: history is written more often (lab 5). */
     val highRateRecording: Boolean
         get() = status == AiStatus.ACTIVE && insight != null && insight.style != DrivingStyle.CALM
 }
 
-/**
- * Collects accelerometer samples into a 1 s window (20 Hz) and runs the TFLite model
- * on [Dispatchers.Default] every [STRIDE] new samples, so the UI thread is never blocked.
- */
 class AiService(
     private val classifierProvider: () -> StyleClassifier,
     private val scope: CoroutineScope,
@@ -54,7 +49,6 @@ class AiService(
     val state = _state.asStateFlow()
 
     private val _anomalies = MutableSharedFlow<AiInsight>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
-    /** A new anomaly detected with enough confidence; the actuator reacts to it (lab 4). */
     val anomalies = _anomalies.asSharedFlow()
 
     fun onSample(sample: AccelerometerSample) {
@@ -98,7 +92,6 @@ class AiService(
         }
     }
 
-    /** Downsamples the sensor stream (~50 Hz) to the model rate of 20 Hz. */
     private fun accept(timestampNs: Long): Boolean {
         val next = nextSampleNs
         if (next != null && timestampNs < next) return false
@@ -132,7 +125,6 @@ class AiService(
     companion object {
         private const val TAG = "AiService"
         const val SAMPLE_PERIOD_NS = 50_000_000L
-        /** Run the model every 5 new samples (4 times per second). */
         const val STRIDE = 5
         const val ANOMALY_CONFIDENCE = 0.6f
         const val ANOMALY_COOLDOWN_NS = 3_000_000_000L

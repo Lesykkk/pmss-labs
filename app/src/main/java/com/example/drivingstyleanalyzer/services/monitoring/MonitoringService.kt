@@ -93,7 +93,6 @@ class MonitoringService(
         val timestampMs = System.currentTimeMillis()
         val event = actuators.onAnalysis(previous, analysis, timestampMs)
         val lastSample = lastHistorySampleNs
-        // Lab 6: while the model sees aggressive driving or an anomaly, record history 5x more often.
         val interval = if (ai.state.value.highRateRecording) FAST_HISTORY_INTERVAL_NS else HISTORY_INTERVAL_NS
         val sampleDue = lastSample == null || sample.timestampNs - lastSample >= interval
         if (sampleDue) lastHistorySampleNs = sample.timestampNs

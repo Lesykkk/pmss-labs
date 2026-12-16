@@ -27,7 +27,6 @@ class DrivingApp : Application() {
 
     val history by lazy { HistoryRepository(localDatabase.sensorDao(), appScope) }
 
-    /** One TFLite interpreter for the whole app; created lazily on the first inference (off the main thread). */
     val styleClassifier by lazy { DrivingStyleClassifier(this) }
 
     fun actuatorService(scope: CoroutineScope) = ActuatorService(SmartActuator(this), control, history, scope)

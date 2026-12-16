@@ -18,7 +18,6 @@ class DrivingStyleClassifierTest {
     @After
     fun close() = classifier.close()
 
-    /** Phone held upright in portrait (emulator default) plus a deterministic small noise. */
     private fun window(extra: (Int) -> Triple<Float, Float, Float> = { Triple(0f, 0f, 0f) }): FloatArray {
         val values = FloatArray(DrivingStyleClassifier.WINDOW_SIZE * DrivingStyleClassifier.AXES)
         for (i in 0 until DrivingStyleClassifier.WINDOW_SIZE) {

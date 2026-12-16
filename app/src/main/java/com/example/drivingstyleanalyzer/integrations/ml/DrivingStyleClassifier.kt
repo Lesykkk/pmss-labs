@@ -10,17 +10,10 @@ import java.nio.ByteOrder
 import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
 
-/** Anything that turns a window of accelerometer values into probabilities of [DrivingStyle]. */
 fun interface StyleClassifier {
     fun classify(window: FloatArray): AiInsight
 }
 
-/**
- * Wrapper around the TensorFlow Lite model from assets.
- *
- * Input:  float32 [1, WINDOW_SIZE, AXES] — raw x, y, z in m/s², 20 Hz, oldest sample first.
- * Output: float32 [1, 3] — softmax probabilities in [DrivingStyle] order.
- */
 class DrivingStyleClassifier(context: Context) : StyleClassifier, AutoCloseable {
     private val interpreter = Interpreter(loadModelFile(context), Interpreter.Options().setNumThreads(2))
     private val input = ByteBuffer.allocateDirect(WINDOW_SIZE * AXES * Float.SIZE_BYTES).order(ByteOrder.nativeOrder())

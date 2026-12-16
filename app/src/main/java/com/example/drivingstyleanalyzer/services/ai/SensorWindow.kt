@@ -1,10 +1,5 @@
 package com.example.drivingstyleanalyzer.services.ai
 
-/**
- * Circular buffer with the last [capacity] accelerometer samples (x, y, z).
- * New samples overwrite the oldest ones; [toInput] returns them oldest first,
- * flattened row by row — exactly the [1, capacity, 3] layout the model expects.
- */
 class SensorWindow(val capacity: Int) {
     private val values = FloatArray(capacity * AXES)
     private var next = 0

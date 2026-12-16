@@ -33,7 +33,6 @@ class AiServiceTest {
         return AiService({ classifier }, TestScope(dispatcher), dispatcher)
     }
 
-    /** Feeds samples at 50 Hz (every 20 ms), like SENSOR_DELAY_GAME. */
     private fun AiService.feed(count: Int, x: Float = 0f) = repeat(count) {
         onSample(AccelerometerSample(x, 9.81f, 0f, timeNs))
         timeNs += 20_000_000L
@@ -43,7 +42,7 @@ class AiServiceTest {
     fun waitsForFullWindowBeforeFirstInference() = runTest {
         val classifier = FakeClassifier()
         val ai = service(classifier)
-        ai.feed(30) // 0.6 s at 50 Hz -> 12-13 samples at 20 Hz
+        ai.feed(30)
         assertEquals(AiStatus.COLLECTING, ai.state.value.status)
         assertTrue(classifier.windows.isEmpty())
 
@@ -57,8 +56,7 @@ class AiServiceTest {
     fun downsamplesToTwentyHertzAndRunsEveryFiveSamples() = runTest {
         val classifier = FakeClassifier()
         val ai = service(classifier)
-        ai.feed(250) // 5 s of sensor data -> 100 samples at 20 Hz
-        // First inference after 20 samples, then one per 5 new samples: 1 + (100 - 20) / 5 = 17
+        ai.feed(250)
         assertEquals(17, classifier.windows.size)
         assertEquals(17, ai.state.value.inferenceCount)
     }
@@ -96,9 +94,9 @@ class AiServiceTest {
             ai.anomalies.collect { anomalies += it }
         }
 
-        ai.feed(100) // 2 s: several anomaly predictions, but within the 3 s cooldown
+        ai.feed(100)
         assertEquals(1, anomalies.size)
-        ai.feed(150) // +3 s
+        ai.feed(150)
         assertEquals(2, anomalies.size)
         assertEquals(2, ai.state.value.anomalyCount)
         collector.cancel()

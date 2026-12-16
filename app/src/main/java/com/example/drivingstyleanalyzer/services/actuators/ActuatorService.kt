@@ -109,7 +109,6 @@ class ActuatorService(
         return ActuatorEvent(timestampMs, action, ActuatorEventSource.DRIVING, result)
     }
 
-    /** The on-device model detected an anomaly (lab 6): warn the driver and log it. */
     fun onAnomaly(timestampMs: Long) {
         val result = actuator.triggerAlarm()
         history.recordActuatorEvent(

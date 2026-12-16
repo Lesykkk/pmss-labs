@@ -1,17 +1,3 @@
-"""Train the on-device driving style classifier for lab 6.
-
-The script generates synthetic accelerometer windows for three classes,
-trains a small 1D-CNN and exports it as a TensorFlow Lite model:
-
-    input  float32 [1, 20, 3]  raw accelerometer x, y, z in m/s2, 20 Hz, 1 s window
-    output float32 [1, 3]      softmax probabilities for CALM, AGGRESSIVE, ANOMALY
-
-Usage:
-    python ml/train_model.py
-
-Requires: tensorflow, numpy.
-"""
-
 import json
 from pathlib import Path
 
@@ -38,12 +24,11 @@ def random_unit():
 
 
 def gravity():
-    """Gravity vector for a random but plausible phone orientation."""
     roll = rng.random()
     if roll < 0.4:
-        base = np.array([0.0, 1.0, 0.0])  # portrait, upright (emulator default)
+        base = np.array([0.0, 1.0, 0.0])
     elif roll < 0.8:
-        base = np.array([0.0, 0.0, 1.0])  # lying flat on the dashboard
+        base = np.array([0.0, 0.0, 1.0])
     else:
         base = random_unit()
     tilt = rng.normal(scale=0.2, size=3)
@@ -52,7 +37,6 @@ def gravity():
 
 
 def base_window():
-    """Gravity plus sensor noise and gentle low-frequency movement."""
     t = np.arange(WINDOW)
     window = np.tile(gravity(), (WINDOW, 1))
     window += rng.normal(scale=rng.uniform(0.03, 0.35), size=(WINDOW, 3))
@@ -66,14 +50,12 @@ def base_window():
 def calm():
     window = base_window()
     if rng.random() < 0.3:
-        # Slow change of phone orientation within one second.
         drift = np.linspace(0, 1, WINDOW)[:, None] * random_unit() * rng.uniform(0.3, 1.2)
         window += drift
     return window
 
 
 def driving_direction():
-    """Mostly along device x / y, sometimes an arbitrary direction."""
     if rng.random() < 0.75:
         direction = np.zeros(3)
         direction[rng.integers(0, 2)] = rng.choice([-1.0, 1.0])
@@ -108,13 +90,11 @@ def aggressive():
                     signal[start + i] = value
             window += np.outer(signal, driving_direction())
     elif kind < 0.85:
-        # Slalom: quick left-right changes of lateral acceleration.
         t = np.arange(WINDOW)
         period = rng.uniform(8, 22)
         amplitude = rng.uniform(2.5, 5.5)
         window += np.outer(np.sin(2 * np.pi * t / period + rng.uniform(0, 6.3)), driving_direction()) * amplitude
     else:
-        # Fast change of orientation / sustained hard manoeuvre starting inside the window.
         start = int(rng.integers(2, 12))
         ramp = int(rng.integers(3, 7))
         amplitude = rng.uniform(3.0, 7.0)
@@ -128,7 +108,6 @@ def aggressive():
 def anomaly():
     window = calm() if rng.random() < 0.7 else aggressive()
     if rng.random() < 0.7:
-        # Pothole / impact: a very short, very strong spike.
         for _ in range(rng.integers(1, 3)):
             length = int(rng.integers(1, 4))
             start = int(rng.integers(0, WINDOW - length + 1))
@@ -136,7 +115,6 @@ def anomaly():
             amplitude = rng.uniform(9.0, 25.0) * rng.choice([-1.0, 1.0])
             window[start:start + length] += direction * amplitude
     else:
-        # Violent vibration burst (rough road, collision, phone fell).
         length = int(rng.integers(4, 9))
         start = int(rng.integers(0, WINDOW - length + 1))
         window[start:start + length] += rng.normal(scale=rng.uniform(5.0, 10.0), size=(length, 3))
@@ -158,7 +136,6 @@ def dataset(count):
 
 
 class Preprocess(tf.keras.layers.Layer):
-    """Inside the model: g units, remove the mean (gravity/orientation), add |a| - 1g."""
 
     def call(self, inputs):
         scaled = inputs / G
@@ -201,7 +178,6 @@ def main():
     model.fit(x_train, y_train, validation_split=0.15, epochs=25, batch_size=64, verbose=2)
     _, keras_accuracy = model.evaluate(x_test, y_test, verbose=0)
 
-    # from_keras_model keeps the trained weights (from_concrete_functions lost them with Keras 3).
     converter = tf.lite.TFLiteConverter.from_keras_model(model)
     tflite_model = converter.convert()
     MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
